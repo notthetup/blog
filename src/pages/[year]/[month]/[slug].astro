@@ -1,0 +1,20 @@
+---
+import Redirect from '../../../components/Redirect.astro'
+import { posts, slug, url } from '../../../lib/posts'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const post of await posts()) {
+    const [year, month] = post.data.date.toISOString().split('-')
+    const name = slug(post)
+    const props = { target: url(`${name}/`) }
+    paths.push({ params: { year, month, slug: name }, props })
+    // The 2011 cross-post reproduced this 2009 article.
+    if (name === 'where-is-acoustics-used') {
+      paths.push({ params: { year: '2011', month: '04', slug: 'where-is-acoustics-used-2' }, props })
+    }
+  }
+  return paths
+}
+---
+<Redirect target={Astro.props.target} />

@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets'
+import portrait from '../assets/chinpen.jpg'
+import mathStyles from 'katex/dist/katex.min.css?url'
+import { render } from 'astro:content'
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import { posts, slug, url } from '../lib/posts'
+import { author, formatDate } from '../lib/site'
+
+export async function getStaticPaths() {
+  const archive = await posts()
+  return archive.map((post, i) => ({
+    params: { slug: slug(post) },
+    props: { post, previous: archive[i + 1], next: archive[i - 1] },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { post, previous, next } = Astro.props
+const { title, date, draft } = post.data
+const { Content } = await render(post)
+---
+<Site title={title} date={date} noindex={draft}>
+  <Fragment slot="head">
+    {post.body?.includes('$$') && <link rel="stylesheet" href={mathStyles} />}
+  </Fragment>
+  <article>
+    <header class="animate-fade-in">
+      <h1>{title}{draft && ' (draft)'}</h1>
+      <div class="byline">
+        <Image src={portrait} alt="" width={40} height={40} densities={[1, 2]} />
+        <div>
+          <span>{author}</span>
+          <time class="meta-text" datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+        </div>
+      </div>
+    </header>
+    <div class="signal-line animate-fade-in-delay-1"></div>
+    <div class="prose animate-fade-in-delay-2"><Content /></div>
+    <nav aria-label="Adjacent posts">
+      {previous && <a rel="prev" href={url(slug(previous) + '/')}>
+        <Icon name="arrow-left" /><span>{previous.data.title}</span>
+      </a>}
+      {next && <a rel="next" href={url(slug(next) + '/')}>
+        <span>{next.data.title}</span><Icon name="arrow-right" />
+      </a>}
+    </nav>
+  </article>
+</Site>
+<style>
+  header { margin-bottom: 3rem; }
+  h1 { margin-bottom: 1.5rem; line-height: 1.25; }
+  @media (min-width: 64rem) { h1 { font-size: 3.75rem; } }
+  .byline, .byline div { display: flex; align-items: center; gap: 1rem; }
+  .byline { color: var(--color-text-secondary); font-size: .875rem; }
+  .byline :global(img) { opacity: .8; border-radius: 50%; }
+  @media (min-width: 40rem) {
+    .byline span::after { content: '/'; margin-left: 1rem; color: var(--color-text-muted); }
+  }
+  @media (max-width: 39.99rem) {
+    .byline div { flex-direction: column; gap: .25rem; align-items: start; }
+  }
+  nav { display: flex; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid white; }
+  nav a { display: flex; align-items: center; gap: .5rem; max-width: 45%; color: var(--color-text-muted); }
+  nav a:hover { color: var(--color-accent); }
+  nav a[rel="next"] { margin-left: auto; }
+  nav span { font-size: .875rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+</style>

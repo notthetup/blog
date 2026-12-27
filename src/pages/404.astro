@@ -1,0 +1,10 @@
+---
+import Site from '../layouts/Site.astro'
+import { url } from '../lib/posts'
+---
+<Site title="Page Not Found" noindex>
+  <h1>Page Not Found</h1>
+  <div class="prose">
+    <p>Sorry, this page doesn’t exist. Try the <a href={url('/')}>blog archive</a>.</p>
+  </div>
+</Site>
