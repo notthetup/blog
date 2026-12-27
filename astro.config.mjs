@@ -8,7 +8,6 @@ import rehypeKatex from 'rehype-katex'
 export default defineConfig({
   site: 'https://chinpen.net',
   base: '/blog/',
-  trailingSlash: 'always',
   integrations: [mdx(), vue()],
   markdown: {
     processor: unified({
