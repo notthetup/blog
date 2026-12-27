@@ -1,0 +1,105 @@
+---
+import Site from '../layouts/Site.astro'
+import { posts, slug, url } from '../lib/posts'
+import { formatDate } from '../lib/site'
+
+const archive = await posts()
+---
+<Site>
+  <h2 class="section-label animate-fade-in-delay-1">Archive</h2>
+  <ul class="article-list animate-fade-in-delay-2">
+    {archive.map(post => (
+      <li class="article-item">
+        <a class="article-link" data-post href={url(slug(post) + '/')}>
+          <span class="article-title">{post.data.title}{post.data.draft && ' (draft)'}</span>
+          <time datetime={post.data.date.toISOString().slice(0, 10)} class="article-date">
+            {formatDate(post.data.date, true)}
+          </time>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Site>
+<style>
+  .article-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .article-item {
+    position: relative;
+    border-bottom: 1px solid var(--color-surface-hover);
+    transition: background-color 0.3s ease;
+  }
+
+  .article-item:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  .article-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-accent);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+  }
+
+  .article-item:hover::before {
+    transform: scaleY(1);
+  }
+
+  .article-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2rem;
+    padding: 1.25rem 1rem;
+    text-decoration: none;
+  }
+
+  .article-title {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--color-text-primary);
+    transition: color 0.2s ease;
+  }
+
+  .article-item:hover .article-title {
+    color: var(--color-accent);
+  }
+
+  .article-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-surface-hover);
+  }
+
+  .section-label { margin-bottom: 1.5rem; line-height: 1.7; }
+  .article-title { overflow-wrap: anywhere; }
+</style>

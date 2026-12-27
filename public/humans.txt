@@ -1,0 +1,10 @@
+# humanstxt.org/
+# The humans responsible & technology colophon
+
+# TEAM
+
+  Chinmay -- audio . acoustics . technology -- @ntt
+
+# TECHNOLOGY COLOPHON
+
+Astro, Markdown, MDX, Vue

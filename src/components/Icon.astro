@@ -1,0 +1,12 @@
+---
+import { icons } from '@iconify-json/tabler'
+
+interface Props {
+  name: string
+}
+const { name } = Astro.props
+---
+<svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" set:html={icons.icons[name].body} />
+<style>
+  svg { display: block; flex-shrink: 0; }
+</style>
